@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content';
+import WorkCard from '../../components/WorkCard.astro';
+import SiteShell from '../../layouts/SiteShell.astro';
+
+const allWorks = (await getCollection('works'))
+  .sort((a, b) => b.data.dateStart.localeCompare(a.data.dateStart));
+
+const featured = allWorks.filter((work) => work.data.featured);
+
+const fallbackCategoryItems = (category: 'software' | 'leadership' | 'hardware' | 'retail') => {
+  const nonFeatured = allWorks.filter(
+    (work) => work.data.category.includes(category) && !work.data.featured,
+  );
+
+  if (nonFeatured.length > 0) {
+    return nonFeatured;
+  }
+
+  return allWorks.filter((work) => work.data.category.includes(category)).slice(0, 1);
+};
+
+const byCategory = {
+  software: fallbackCategoryItems('software'),
+  leadership: fallbackCategoryItems('leadership'),
+  hardware: fallbackCategoryItems('hardware'),
+  retail: fallbackCategoryItems('retail'),
+};
+---
+
+<SiteShell
+  title="Works | Omer Oreg"
+  description="Selected projects, professional work, and side projects across software, leadership, hardware, and retail."
+  nav="works"
+>
+  <section class="page-hero flow">
+    <p class="section-label">Works</p>
+    <h1 class="page-hero__title">Projects, professional work, and the broader shape of what I build.</h1>
+    <p class="page-hero__copy">
+      This section is the portfolio side of the site: software, leadership, hardware, and a few
+      parts of my background that still matter because they shaped how I work.
+    </p>
+    <nav class="page-subnav" aria-label="Work categories">
+      <a href="/works" aria-current="page">Overview</a>
+      <a href="/works/software">Software</a>
+      <a href="/works/leadership">Leadership</a>
+      <a href="/works/hardware">Hardware</a>
+      <a href="/works/retail">Retail</a>
+    </nav>
+  </section>
+
+  <section class="portfolio-section flow">
+    <div class="section-heading">
+      <div class="flow">
+        <p class="section-label">Featured work</p>
+        <h2 class="section-heading__title">Projects I would point to first.</h2>
+      </div>
+    </div>
+    <div class="project-grid">
+      {featured.map((work) => <WorkCard work={work} variant="featured" />)}
+    </div>
+  </section>
+
+  <section class="portfolio-section flow">
+    <div class="section-heading">
+      <div class="flow">
+        <p class="section-label">More work</p>
+        <h2 class="section-heading__title">Additional projects and experience by area.</h2>
+      </div>
+    </div>
+
+    <section class="portfolio-group flow">
+      <p class="portfolio-group__title"><a href="/works/software">Software</a></p>
+      <p class="portfolio-group__intro">
+        Public plugins, private research software, and maintenance-heavy work that stays useful over time.
+      </p>
+      <div class="project-stack">
+        {byCategory.software.map((work) => <WorkCard work={work} />)}
+      </div>
+    </section>
+
+    <section class="portfolio-group flow">
+      <p class="portfolio-group__title"><a href="/works/leadership">Leadership</a></p>
+      <p class="portfolio-group__intro">
+        Community operations, technical direction, and the work of keeping live systems and people moving together.
+      </p>
+      <div class="project-stack">
+        {byCategory.leadership.map((work) => <WorkCard work={work} />)}
+      </div>
+    </section>
+
+    <section class="portfolio-group flow">
+      <p class="portfolio-group__title"><a href="/works/hardware">Hardware</a></p>
+      <p class="portfolio-group__intro">
+        Electronics work, assembly, and practical hardware experience that sits adjacent to software rather than apart from it.
+      </p>
+      <div class="project-stack">
+        {byCategory.hardware.map((work) => <WorkCard work={work} />)}
+      </div>
+    </section>
+
+    <section class="portfolio-group flow">
+      <p class="portfolio-group__title"><a href="/works/retail">Retail</a></p>
+      <p class="portfolio-group__intro">
+        Customer-facing work and day-to-day operations that still belong in the broader picture of how I approach systems.
+      </p>
+      <div class="project-stack">
+        {byCategory.retail.map((work) => <WorkCard work={work} />)}
+      </div>
+    </section>
+  </section>
+</SiteShell>

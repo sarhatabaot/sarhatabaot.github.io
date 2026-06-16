@@ -1,0 +1,88 @@
+---
+import SiteShell from '../layouts/SiteShell.astro';
+---
+
+<SiteShell
+  title="About | Omer Oreg"
+  description="About Omer Oreg - software developer, open-source maintainer, and generalist."
+  nav="about"
+>
+  <section class="page-hero flow">
+    <p class="section-label">About</p>
+    <h1 class="page-hero__title">A software developer with a wider working history than one tidy lane.</h1>
+    <p class="page-hero__copy">
+      I prefer keeping the full span visible: scientific software, public plugin maintenance,
+      electronics bench work, community operations, and the routines that keep systems useful over time.
+    </p>
+  </section>
+
+  <section class="about-layout">
+    <article class="about-main prose flow">
+      <p>
+        I&apos;m <strong>Omer Oreg</strong> (<code>sarhatabaot</code>), a software developer based in Israel.
+      </p>
+
+      <p>
+        My day job is writing software for the
+        {' '}
+        <a href="https://www.weizmann.ac.il/physics/ofek/large-array-survey-telescope-last-0">LAST survey telescope</a>
+        {' '}
+        and
+        {' '}
+        <a href="https://www.weizmann.ac.il/ultrasat/">ULTRASAT</a>
+        {' '}
+        space mission at the Weizmann Institute of Science. Outside of that, I maintain a handful
+        of open-source Minecraft plugins and build the occasional civic-tech project.
+      </p>
+
+      <p>
+        I have also spent time running a Minecraft network, soldering electronics professionally,
+        and working in bookstores for about five years. The range is deliberate. I prefer keeping
+        the full span visible instead of trimming everything down to a single neat lane.
+      </p>
+    </article>
+
+    <aside class="about-rail flow">
+      <section class="about-card flow">
+        <p class="section-label">Current work</p>
+        <h2 class="about-card__title">What I spend most of my time on.</h2>
+        <ul class="about-list">
+          <li>Scientific software and tooling around telescope operations</li>
+          <li>Long-term maintenance of public Minecraft plugins</li>
+          <li>Writing about implementation details, tradeoffs, and process</li>
+        </ul>
+      </section>
+
+      <section class="about-card flow">
+        <p class="section-label">Technical skills</p>
+        <dl class="about-facts">
+          <div>
+            <dt>Languages</dt>
+            <dd>Java, Python, some C/C++, exploring Rust</dd>
+          </div>
+          <div>
+            <dt>Platforms</dt>
+            <dd>Linux as a primary environment, plus Android</dd>
+          </div>
+          <div>
+            <dt>Domains</dt>
+            <dd>Plugin development, scientific software, static site generation, server administration</dd>
+          </div>
+          <div>
+            <dt>Tools</dt>
+            <dd>Git, GitHub Actions, Maven/Gradle, Eleventy, Astro</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="about-card flow">
+        <p class="section-label">Contact</p>
+        <ul class="about-links">
+          <li><a href="https://github.com/sarhatabaot">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/omer-oreg/">LinkedIn</a></li>
+          <li><a href="mailto:omeroreg@gmail.com">Email</a></li>
+        </ul>
+      </section>
+    </aside>
+  </section>
+</SiteShell>

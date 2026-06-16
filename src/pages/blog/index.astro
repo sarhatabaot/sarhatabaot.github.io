@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import SiteShell from '../../layouts/SiteShell.astro';
+import { formatDate } from '../../utils/formatDate';
+
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const [featuredPost, ...archivePosts] = posts;
+---
+
+<SiteShell
+  title="Blog | Omer Oreg"
+  description="Notes on software, maintenance, implementation details, and the process around the work."
+  nav="blog"
+>
+  <section class="page-hero flow">
+    <p class="section-label">Blog</p>
+    <h1 class="page-hero__title">Notes, tradeoffs, and implementation details from the work around the work.</h1>
+    <p class="page-hero__copy">
+      This is the writing side of the site: technical notes, maintenance stories, and the
+      decisions that usually get edited out when a project is only shown as a finished result.
+    </p>
+  </section>
+
+  {featuredPost && (
+    <section class="portfolio-section flow">
+      <div class="section-heading">
+        <div class="flow">
+          <p class="section-label">Latest post</p>
+          <h2 class="section-heading__title">Most recent writing.</h2>
+        </div>
+        <a href="/blog/rss.xml" class="text-link">RSS</a>
+      </div>
+
+      <article class="blog-feature">
+        <p class="blog-post__eyebrow">{formatDate(featuredPost.data.date)}</p>
+        <div class="blog-feature__body flow">
+          <h3 class="blog-feature__title">
+            <a href={`/blog/${featuredPost.id}/`}>{featuredPost.data.title}</a>
+          </h3>
+          <p class="blog-feature__excerpt">{featuredPost.data.excerpt}</p>
+          <div class="blog-feature__actions">
+            <a href={`/blog/${featuredPost.id}/`} class="button-link button-link--primary">Read post</a>
+          </div>
+        </div>
+      </article>
+    </section>
+  )}
+
+  {archivePosts.length > 0 && (
+    <section class="portfolio-section flow">
+      <div class="section-heading">
+        <div class="flow">
+          <p class="section-label">Archive</p>
+          <h2 class="section-heading__title">Older posts, experiments, and notes.</h2>
+        </div>
+      </div>
+
+      <div class="blog-list">
+        {archivePosts.map((post) => (
+          <article class="blog-card">
+            <p class="blog-post__eyebrow">{formatDate(post.data.date)}</p>
+            <div class="blog-card__body flow">
+              <h3 class="blog-card__title">
+                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+              </h3>
+              <p class="blog-card__excerpt">{post.data.excerpt}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</SiteShell>

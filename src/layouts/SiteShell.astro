@@ -1,0 +1,57 @@
+---
+import '../styles/custom.css';
+
+interface Props {
+  title: string;
+  description: string;
+  nav?: 'home' | 'works' | 'blog' | 'about';
+}
+
+const { title, description, nav = 'home' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap"
+    />
+  </head>
+  <body>
+    <div class="home-shell">
+      <header class="site-header">
+        <a href="/" class="site-header__brand">
+          <span class="site-header__name">Omer Oreg</span>
+          <span class="site-header__tag">Portfolio + blog</span>
+        </a>
+        <nav class="site-header__nav" aria-label="Primary">
+          <a href="/works" aria-current={nav === 'works' ? 'page' : undefined}>Work</a>
+          <a href="/blog" aria-current={nav === 'blog' ? 'page' : undefined}>Blog</a>
+          <a href="/about" aria-current={nav === 'about' ? 'page' : undefined}>About</a>
+          <a href="https://github.com/sarhatabaot" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </header>
+
+      <main class="home-main">
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <p class="site-footer__line">Omer Oreg</p>
+        <div class="site-footer__links">
+          <a href="/works">Work</a>
+          <a href="/blog">Blog</a>
+          <a href="/about">About</a>
+          <a href="mailto:omeroreg@gmail.com">Email</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

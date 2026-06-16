@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteShell from '../../layouts/SiteShell.astro';
+import { formatDate } from '../../utils/formatDate';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const allPosts = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const currentIndex = allPosts.findIndex((entry) => entry.id === post.id);
+const newerPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
+const olderPost = currentIndex >= 0 && currentIndex < allPosts.length - 1
+  ? allPosts[currentIndex + 1]
+  : undefined;
+---
+
+<SiteShell
+  title={`${post.data.title} | Omer Oreg`}
+  description={post.data.excerpt}
+  nav="blog"
+>
+  <article class="blog-post flow">
+    <header class="blog-post__header flow">
+      <p class="blog-post__eyebrow">Blog / {formatDate(post.data.date)}</p>
+      <h1 class="blog-post__title">{post.data.title}</h1>
+      <p class="blog-post__excerpt">{post.data.excerpt}</p>
+    </header>
+
+    <div class="prose flow">
+      <Content />
+    </div>
+  </article>
+
+  <nav class="blog-pagination" aria-label="Post navigation">
+    {newerPost ? (
+      <a class="blog-pagination__link" href={`/blog/${newerPost.id}/`}>
+        <span class="blog-pagination__label">Newer</span>
+        <span class="blog-pagination__title">{newerPost.data.title}</span>
+      </a>
+    ) : <span></span>}
+    {olderPost ? (
+      <a class="blog-pagination__link" href={`/blog/${olderPost.id}/`}>
+        <span class="blog-pagination__label">Older</span>
+        <span class="blog-pagination__title">{olderPost.data.title}</span>
+      </a>
+    ) : <span></span>}
+  </nav>
+</SiteShell>

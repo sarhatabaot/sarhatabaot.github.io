@@ -1,0 +1,102 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteShell from '../../layouts/SiteShell.astro';
+
+export async function getStaticPaths() {
+  const works = await getCollection('works');
+
+  return works.map((work) => ({
+    params: { slug: work.id },
+    props: { work },
+  }));
+}
+
+const { work } = Astro.props;
+const { Content } = await render(work);
+const { title, category, tags, dateStart, dateEnd, summary, links } = work.data;
+
+const dateRange = dateEnd === 'present'
+  ? `${dateStart} - present`
+  : `${dateStart} - ${dateEnd}`;
+
+const categoryLabels: Record<string, string> = {
+  software: 'Software',
+  leadership: 'Leadership',
+  hardware: 'Hardware',
+  retail: 'Retail',
+};
+---
+
+<SiteShell
+  title={`${title} | Omer Oreg`}
+  description={summary}
+  nav="works"
+>
+  <section class="page-hero flow">
+    <nav class="breadcrumb-nav section-label" aria-label="Breadcrumb">
+      <a href="/works">Works</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/works/${category[0]}`}>{categoryLabels[category[0]] ?? category[0]}</a>
+    </nav>
+    <h1 class="page-hero__title">{title}</h1>
+    <p class="page-hero__copy">{summary}</p>
+    <div class="project-meta-cluster">
+      <span class="project-card__date">{dateRange}</span>
+      <div class="project-card__categories">
+        {category.map((cat) => (
+          <a class="project-card__category" href={`/works/${cat}`}>{categoryLabels[cat] ?? cat}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="work-detail-layout">
+    <article class="work-detail-main prose flow">
+      <Content />
+    </article>
+
+    <aside class="work-detail-rail flow">
+      <section class="about-card flow">
+        <p class="section-label">Entry</p>
+        <h2 class="about-card__title">Project details</h2>
+        <dl class="about-facts">
+          <div>
+            <dt>Period</dt>
+            <dd>{dateRange}</dd>
+          </div>
+          <div>
+            <dt>Categories</dt>
+            <dd>{category.map((cat) => categoryLabels[cat] ?? cat).join(', ')}</dd>
+          </div>
+          {tags.length > 0 && (
+            <div>
+              <dt>Tags</dt>
+              <dd>{tags.join(', ')}</dd>
+            </div>
+          )}
+        </dl>
+      </section>
+
+      {(links?.github || links?.website || links?.demo) && (
+        <section class="about-card flow">
+          <p class="section-label">Links</p>
+          <ul class="about-links">
+            {links?.github && <li><a href={links.github} target="_blank" rel="noopener">GitHub</a></li>}
+            {links?.website && <li><a href={links.website} target="_blank" rel="noopener">Website</a></li>}
+            {links?.demo && <li><a href={links.demo} target="_blank" rel="noopener">Demo</a></li>}
+          </ul>
+        </section>
+      )}
+
+      <section class="about-card flow">
+        <p class="section-label">Navigation</p>
+        <ul class="about-links">
+          <li><a href="/works">All work</a></li>
+          {category.map((cat) => (
+            <li><a href={`/works/${cat}`}>More {categoryLabels[cat] ?? cat}</a></li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  </section>
+</SiteShell>

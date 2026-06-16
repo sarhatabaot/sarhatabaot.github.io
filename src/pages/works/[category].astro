@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import WorkCard from '../../components/WorkCard.astro';
+import SiteShell from '../../layouts/SiteShell.astro';
+
+export function getStaticPaths() {
+  return Object.entries({
+    software: {
+      title: 'Software',
+      description: 'Open-source plugins, professional software work, and personal tools.',
+      intro:
+        'Most of my software work lives in Java and Python. Some of it is professional and private, some of it is public plugin work, and a lot of it involves maintenance rather than novelty for its own sake.',
+    },
+    leadership: {
+      title: 'Leadership',
+      description: 'Community leadership and operational management experience.',
+      intro:
+        'This work sits between people, systems, and day-to-day operations. It is less about management language and more about making a live environment actually hold together.',
+    },
+    hardware: {
+      title: 'Hardware & Electronics',
+      description: 'Hands-on electronics and soldering work.',
+      intro:
+        'This section is smaller, but it matters. Bench work, soldering, and assembly shaped a lot of the same habits I rely on in software: patience, repetition, and troubleshooting under constraints.',
+    },
+    retail: {
+      title: 'Retail & Storefront',
+      description: 'Customer-facing retail and store operations experience.',
+      intro:
+        'Retail is part of the portfolio because it is still part of the work history. It taught consistency, customer-facing communication, and the unglamorous routines that keep everyday systems reliable.',
+    },
+  }).map(([category, meta]) => ({
+    params: { category },
+    props: { category, meta },
+  }));
+}
+
+const { category, meta } = Astro.props;
+
+const works = (await getCollection('works'))
+  .filter((work) => work.data.category.includes(category))
+  .sort((a, b) => {
+    const featuredOrder = Number(b.data.featured) - Number(a.data.featured);
+    return featuredOrder || b.data.dateStart.localeCompare(a.data.dateStart);
+  });
+
+const featured = works.filter((work) => work.data.featured);
+const rest = works.filter((work) => !work.data.featured);
+---
+
+<SiteShell
+  title={`${meta.title} | Omer Oreg`}
+  description={meta.description}
+  nav="works"
+>
+  <section class="page-hero flow">
+    <p class="section-label">Works / {meta.title}</p>
+    <h1 class="page-hero__title">{meta.title}</h1>
+    <p class="page-hero__copy">{meta.intro}</p>
+    <nav class="page-subnav" aria-label="Work categories">
+      <a href="/works">Overview</a>
+      <a href="/works/software" aria-current={category === 'software' ? 'page' : undefined}>Software</a>
+      <a href="/works/leadership" aria-current={category === 'leadership' ? 'page' : undefined}>Leadership</a>
+      <a href="/works/hardware" aria-current={category === 'hardware' ? 'page' : undefined}>Hardware</a>
+      <a href="/works/retail" aria-current={category === 'retail' ? 'page' : undefined}>Retail</a>
+    </nav>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="portfolio-section flow">
+      <div class="section-heading">
+        <div class="flow">
+          <p class="section-label">Featured {meta.title}</p>
+          <h2 class="section-heading__title">Projects I would show first in this area.</h2>
+        </div>
+      </div>
+      <div class="project-grid">
+        {featured.map((work) => <WorkCard work={work} variant="featured" />)}
+      </div>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section class="portfolio-section flow">
+      <div class="section-heading">
+        <div class="flow">
+          <p class="section-label">More {meta.title}</p>
+          <h2 class="section-heading__title">Supporting projects, adjacent work, and smaller pieces.</h2>
+        </div>
+      </div>
+      <div class="project-stack">
+        {rest.map((work) => <WorkCard work={work} />)}
+      </div>
+    </section>
+  )}
+</SiteShell>

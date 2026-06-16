@@ -1,0 +1,54 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  work: CollectionEntry<'works'>;
+  variant?: 'featured' | 'compact';
+}
+
+const { work, variant = 'compact' } = Astro.props;
+const { title, category, tags, dateStart, dateEnd, summary, links, featured } = work.data;
+
+const dateRange = dateEnd === 'present'
+  ? `${dateStart} - present`
+  : `${dateStart} - ${dateEnd}`;
+
+const categoryLabels: Record<string, string> = {
+  software: 'Software',
+  leadership: 'Leadership',
+  hardware: 'Hardware',
+  retail: 'Retail',
+};
+--- 
+
+<article class="project-card" data-variant={variant} data-featured={featured ? 'true' : 'false'}>
+  <div class="project-card__meta">
+    <p class="project-card__date">{dateRange}</p>
+    <div class="project-card__categories">
+      {category.map((cat) => (
+        <span class="project-card__category">{categoryLabels[cat] ?? cat}</span>
+      ))}
+    </div>
+  </div>
+  <div class="project-card__body flow">
+    <h3 class="project-card__title">
+      <a href={`/works/${work.id}/`} class="project-card__title-link">{title}</a>
+    </h3>
+    <p class="project-card__summary">{summary}</p>
+    {tags.length > 0 && (
+      <div class="project-card__tags">
+        {tags.map((tag) => <span class="project-card__tag">{tag}</span>)}
+      </div>
+    )}
+    <p class="project-card__cta">
+      <a href={`/works/${work.id}/`} class="text-link">Read the full entry</a>
+    </p>
+    {links && (
+      <div class="project-card__links">
+        {links.github && <a href={links.github} target="_blank" rel="noopener">GitHub</a>}
+        {links.website && <a href={links.website} target="_blank" rel="noopener">Website</a>}
+        {links.demo && <a href={links.demo} target="_blank" rel="noopener">Demo</a>}
+      </div>
+    )}
+  </div>
+</article>

@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import WorkCard from '../components/WorkCard.astro';
+import SiteShell from '../layouts/SiteShell.astro';
+
+const works = await getCollection('works');
+const featured = works
+  .filter((work) => work.data.featured)
+  .sort((a, b) => b.data.dateStart.localeCompare(a.data.dateStart))
+  .slice(0, 3);
+
+const latestWriting = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0];
+---
+
+<SiteShell
+  title="Omer Oreg"
+  description="Portfolio and blog for Omer Oreg: software, systems, plugins, and writing about the work around them."
+  nav="home"
+>
+  <section class="home-hero">
+    <div class="home-hero__lead flow">
+      <p class="section-label">Portfolio + blog</p>
+      <h1 class="home-hero__title">Software, systems, plugins, and notes from the work around them.</h1>
+      <p class="home-hero__copy">
+        I build telescope software at the Weizmann Institute, maintain open-source Minecraft
+        plugins, and write about the practical side of engineering, maintenance, and the odd
+        projects that end up mattering.
+      </p>
+      <div class="home-hero__actions cluster">
+        <a href="/works" class="button-link button-link--primary">View projects</a>
+        <a href="/blog" class="button-link">Read the blog</a>
+        <a href="/about" class="text-link">About</a>
+      </div>
+    </div>
+
+    {latestWriting && (
+      <aside class="home-writing flow">
+        <p class="section-label">Latest writing</p>
+        <a href={`/blog/${latestWriting.id}/`} class="home-writing__card">
+          <span class="home-writing__title">{latestWriting.data.title}</span>
+          <span class="home-writing__excerpt">{latestWriting.data.excerpt}</span>
+          <span class="home-writing__meta">
+            {latestWriting.data.date.toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+            })}
+          </span>
+        </a>
+      </aside>
+    )}
+  </section>
+
+  <section class="portfolio-section flow">
+    <div class="section-heading">
+      <div class="flow">
+        <p class="section-label">Selected projects</p>
+        <h2 class="section-heading__title">A few representative pieces of work.</h2>
+      </div>
+      <a href="/works" class="text-link">See all projects</a>
+    </div>
+    <div class="project-grid">
+      {featured.map((work) => <WorkCard work={work} variant="featured" />)}
+    </div>
+  </section>
+
+  <section class="home-columns">
+    <div class="home-column flow">
+      <p class="section-label">What this site is for</p>
+      <h2 class="home-column__title">A portfolio first, with room for the notes behind it.</h2>
+      <p>
+        The goal here is to show real projects clearly, without turning everything into a polished
+        case study. Some work deserves a highlight reel. Some of it deserves a postmortem, a note,
+        or a short explanation of why it exists.
+      </p>
+    </div>
+    <div class="home-column flow">
+      <p class="section-label">Current focus</p>
+      <ul class="home-list">
+        <li>Scientific software and tooling around telescope operations</li>
+        <li>Long-term maintenance of public Minecraft plugins</li>
+        <li>Writing about implementation details, tradeoffs, and process</li>
+      </ul>
+    </div>
+  </section>
+</SiteShell>
