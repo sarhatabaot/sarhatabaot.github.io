@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">The geometric construction and naming of the Hierarchical Triangular Mesh</title>
+  <desc id="desc">The sphere is divided into four northern and four southern base trixels. A parent spherical triangle with unit-vector vertices v0, v1, and v2 is subdivided using normalized edge-midpoint vectors w0, w1, and w2. The four children are numbered zero through three, and their digits are appended to the parent name.</desc>
+  <defs>
+    <style>
+      .panel { fill: #f7f4ed; stroke: #b9c3c2; stroke-width: 2; }
+      .sphere { fill: #edf3f1; stroke: #647b80; stroke-width: 2.5; }
+      .line { fill: none; stroke: #647b80; stroke-width: 2.5; }
+      .fine { fill: none; stroke: #8ca0a2; stroke-width: 2; }
+      .accent { fill: #d97954; fill-opacity: .18; stroke: #b84f2f; stroke-width: 2.5; }
+      .center { fill: #4a8290; fill-opacity: .15; stroke: #326f7e; stroke-width: 2.5; }
+      .node { fill: #f7f4ed; stroke: #647b80; stroke-width: 2; }
+      .number { fill: #b84f2f; font: 700 15px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; }
+      .label { fill: #102f3e; font: 600 22px Arial, sans-serif; }
+      .subhead { fill: #102f3e; font: 600 17px Arial, sans-serif; }
+      .note { fill: #567079; font: 16px Arial, sans-serif; }
+      .tiny { fill: #567079; font: 14px Arial, sans-serif; }
+      .math { fill: #102f3e; font: 15px ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .vertex { fill: #b84f2f; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="650" rx="24" fill="#edf3f1"/>
+
+  <g transform="translate(30 30)">
+    <rect class="panel" width="340" height="590" rx="14"/>
+    <text class="number" x="24" y="38">01 · BASE LAYER</text>
+    <text class="label" x="24" y="74">Eight spherical triangles</text>
+    <text class="note" x="24" y="104">The coordinate planes divide the unit</text>
+    <text class="note" x="24" y="127">sphere into eight octants.</text>
+
+    <g transform="translate(95 173)">
+      <circle class="sphere" cx="75" cy="75" r="72"/>
+      <path class="line" d="M75 3 V147 M3 75 H147"/>
+      <circle class="vertex" cx="75" cy="75" r="5"/>
+      <text class="subhead" x="75" y="-12" text-anchor="middle">north hemisphere</text>
+      <text class="tiny" x="75" y="68" text-anchor="middle">+z pole</text>
+      <text class="tiny" x="111" y="42" text-anchor="middle">trixel</text>
+      <text class="tiny" x="111" y="58" text-anchor="middle">1 of 4</text>
+    </g>
+
+    <g transform="translate(95 378)">
+      <circle class="sphere" cx="75" cy="75" r="72"/>
+      <path class="line" d="M75 3 V147 M3 75 H147"/>
+      <circle class="vertex" cx="75" cy="75" r="5"/>
+      <text class="subhead" x="75" y="-12" text-anchor="middle">south hemisphere</text>
+      <text class="tiny" x="75" y="68" text-anchor="middle">−z pole</text>
+      <text class="tiny" x="111" y="42" text-anchor="middle">trixel</text>
+      <text class="tiny" x="111" y="58" text-anchor="middle">1 of 4</text>
+    </g>
+
+    <text class="tiny" x="24" y="566">Polar views: each outer circle is the equator;</text>
+    <text class="tiny" x="24" y="584">radial boundaries are great-circle arcs.</text>
+  </g>
+
+  <g transform="translate(390 30)">
+    <rect class="panel" width="450" height="590" rx="14"/>
+    <text class="number" x="24" y="38">02 · RECURSIVE SUBDIVISION</text>
+    <text class="label" x="24" y="74">Normalize each edge midpoint</text>
+    <text class="note" x="24" y="104">The vertices are unit vectors. Normalization</text>
+    <text class="note" x="24" y="127">places every new vertex back on the sphere.</text>
+
+    <g transform="translate(52 154)">
+      <path class="line" d="M173 0 L18 264 L328 264 Z"/>
+      <path class="fine" d="M95.5 132 H250.5 M95.5 132 L173 264 M250.5 132 L173 264"/>
+      <path class="center" d="M95.5 132 H250.5 L173 264 Z"/>
+      <path class="accent" d="M173 0 L95.5 132 H250.5 Z"/>
+
+      <circle class="vertex" cx="173" cy="0" r="5"/>
+      <circle class="vertex" cx="18" cy="264" r="5"/>
+      <circle class="vertex" cx="328" cy="264" r="5"/>
+      <circle cx="95.5" cy="132" r="4" fill="#326f7e"/>
+      <circle cx="250.5" cy="132" r="4" fill="#326f7e"/>
+      <circle cx="173" cy="264" r="4" fill="#326f7e"/>
+
+      <text class="subhead" x="173" y="-12" text-anchor="middle">v₀</text>
+      <text class="subhead" x="4" y="285" text-anchor="middle">v₁</text>
+      <text class="subhead" x="342" y="285" text-anchor="middle">v₂</text>
+      <text class="tiny" x="82" y="124" text-anchor="end">w₂</text>
+      <text class="tiny" x="264" y="124">w₁</text>
+      <text class="tiny" x="173" y="285" text-anchor="middle">w₀</text>
+
+      <text class="subhead" x="173" y="82" text-anchor="middle">child 0</text>
+      <text class="subhead" x="74" y="224" text-anchor="middle">child 1</text>
+      <text class="subhead" x="272" y="224" text-anchor="middle">child 2</text>
+      <text class="subhead" x="173" y="205" text-anchor="middle">child 3</text>
+    </g>
+
+    <text class="math" x="42" y="481">w₀ = (v₁ + v₂) / ‖v₁ + v₂‖</text>
+    <text class="math" x="42" y="508">w₁ = (v₀ + v₂) / ‖v₀ + v₂‖</text>
+    <text class="math" x="42" y="535">w₂ = (v₀ + v₁) / ‖v₀ + v₁‖</text>
+    <text class="tiny" x="24" y="570">Planar topology shown; actual edges are great-circle segments.</text>
+  </g>
+
+  <g transform="translate(860 30)">
+    <rect class="panel" width="310" height="590" rx="14"/>
+    <text class="number" x="24" y="38">03 · ADDRESSING</text>
+    <text class="label" x="24" y="74">The name records the path</text>
+    <text class="note" x="24" y="104">Each child appends its number to</text>
+    <text class="note" x="24" y="127">the name of its parent trixel.</text>
+
+    <rect class="node" x="105" y="162" width="100" height="48" rx="10"/>
+    <text class="subhead" x="155" y="193" text-anchor="middle">N2</text>
+    <path class="fine" d="M155 210 V242 M45 242 H265 M45 242 V266 M118 242 V266 M192 242 V266 M265 242 V266"/>
+
+    <rect class="node" x="12" y="266" width="66" height="44" rx="9"/>
+    <rect class="node" x="85" y="266" width="66" height="44" rx="9"/>
+    <rect class="node" x="159" y="266" width="66" height="44" rx="9"/>
+    <rect class="center" x="232" y="266" width="66" height="44" rx="9"/>
+    <text class="subhead" x="45" y="294" text-anchor="middle">N20</text>
+    <text class="subhead" x="118" y="294" text-anchor="middle">N21</text>
+    <text class="subhead" x="192" y="294" text-anchor="middle">N22</text>
+    <text class="subhead" x="265" y="294" text-anchor="middle">N23</text>
+
+    <path class="fine" d="M265 310 V334 H155 V350"/>
+    <rect class="node" x="24" y="350" width="262" height="66" rx="9"/>
+    <text class="tiny" x="155" y="374" text-anchor="middle">children of N23</text>
+    <text class="subhead" x="155" y="399" text-anchor="middle">N230 · N231 · N232 · N233</text>
+
+    <text class="subhead" x="24" y="466">At every subdivision:</text>
+    <text class="note" x="24" y="496">• one parent becomes four children</text>
+    <text class="note" x="24" y="523">• one base-4 digit is appended</text>
+    <text class="note" x="24" y="550">• trixels are similar, not equal-area</text>
+    <text class="math" x="24" y="580">N(d)=8×4^(d−1), d≥1</text>
+  </g>
+</svg>

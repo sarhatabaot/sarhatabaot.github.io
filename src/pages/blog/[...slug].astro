@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import BlogComments from '../../components/BlogComments.astro';
 import SiteShell from '../../layouts/SiteShell.astro';
 import { formatDate } from '../../utils/formatDate';
 
@@ -28,10 +29,15 @@ const olderPost = currentIndex >= 0 && currentIndex < allPosts.length - 1
   title={`${post.data.title} | Omer Oreg`}
   description={post.data.excerpt}
   nav="blog"
+  canonical={`/blog/${post.id}/`}
+  ogType="article"
+  publishedTime={post.data.date.toISOString()}
 >
   <article class="blog-post flow">
     <header class="blog-post__header flow">
-      <p class="blog-post__eyebrow">Blog / {formatDate(post.data.date)}</p>
+      <p class="blog-post__eyebrow">
+        Blog / <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      </p>
       <h1 class="blog-post__title">{post.data.title}</h1>
       <p class="blog-post__excerpt">{post.data.excerpt}</p>
     </header>
@@ -40,6 +46,8 @@ const olderPost = currentIndex >= 0 && currentIndex < allPosts.length - 1
       <Content />
     </div>
   </article>
+
+  <BlogComments />
 
   <nav class="blog-pagination" aria-label="Post navigation">
     {newerPost ? (

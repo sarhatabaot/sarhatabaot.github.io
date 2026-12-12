@@ -22,6 +22,7 @@
   --space-2xl: 4.5rem;
 
   --measure: 42rem;
+  --measure-reading: 50rem;
   --measure-wide: 72rem;
   --radius-sm: 0.45rem;
   --radius-md: 0.9rem;
@@ -636,7 +637,7 @@ body {
 
 .blog-post__title {
   font-size: clamp(2.4rem, 5vw, 4.4rem);
-  max-width: 12ch;
+  max-width: var(--measure-wide);
 }
 
 .blog-post__eyebrow {
@@ -688,11 +689,16 @@ body {
   padding-block: var(--space-xl) var(--space-lg);
 }
 
+.blog-post__header {
+  max-width: var(--measure-reading);
+}
+
 .prose {
   --flow-space: var(--space-md);
 }
 
 .prose :where(h1, h2, h3) {
+  max-width: var(--measure-reading);
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.025em;
@@ -710,12 +716,13 @@ body {
 }
 
 .prose :where(p, li, blockquote) {
-  max-width: var(--measure);
+  max-width: var(--measure-reading);
   line-height: 1.78;
 }
 
 .prose ul,
 .prose ol {
+  max-width: var(--measure-reading);
   padding-left: 1.25rem;
 }
 
@@ -746,6 +753,56 @@ body {
   overflow-x: auto;
 }
 
+.prose svg[id^='mermaid-'] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: var(--measure-wide);
+  margin-inline: auto;
+}
+
+.editorial-figure {
+  display: grid;
+  gap: var(--space-sm);
+  margin: var(--space-xl) 0;
+}
+
+.editorial-figure--wide {
+  max-width: var(--measure-wide);
+}
+
+.editorial-figure__viewport {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.editorial-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.editorial-figure figcaption {
+  max-width: var(--measure-reading);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 48rem) {
+  .editorial-figure__viewport img {
+    width: 52rem;
+    max-width: none;
+  }
+}
+
+.prose table {
+  display: block;
+  max-width: var(--measure-wide);
+  overflow-x: auto;
+}
+
 .prose hr {
   border-color: var(--border);
   margin-block: var(--space-xl);
@@ -756,6 +813,37 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-md);
   padding-block: 0 var(--space-2xl);
+}
+
+.blog-comments {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: var(--measure-reading);
+  padding-block: var(--space-lg) var(--space-xl);
+  border-block-start: 1px solid var(--border);
+}
+
+.blog-comments__header {
+  --flow-space: var(--space-xs);
+}
+
+.blog-comments__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.blog-comments__note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.giscus,
+.giscus-frame {
+  width: 100%;
 }
 
 .blog-pagination__link {

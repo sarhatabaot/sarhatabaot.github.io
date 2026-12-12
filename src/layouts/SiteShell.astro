@@ -5,9 +5,20 @@ interface Props {
   title: string;
   description: string;
   nav?: 'home' | 'works' | 'blog' | 'about';
+  canonical?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
 }
 
-const { title, description, nav = 'home' } = Astro.props;
+const {
+  title,
+  description,
+  nav = 'home',
+  canonical,
+  ogType = 'website',
+  publishedTime,
+} = Astro.props;
+const canonicalUrl = new URL(canonical ?? Astro.url.pathname, Astro.site ?? Astro.url.origin);
 ---
 
 <!doctype html>
@@ -17,6 +28,17 @@ const { title, description, nav = 'home' } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="Omer Oreg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content="Omer Oreg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
     <link
@@ -53,5 +75,13 @@ const { title, description, nav = 'home' } = Astro.props;
         </div>
       </footer>
     </div>
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        data-goatcounter="https://sarhatabaot.goatcounter.com/count"
+        async
+        src="https://gc.zgo.at/count.js"
+      ></script>
+    )}
   </body>
 </html>
