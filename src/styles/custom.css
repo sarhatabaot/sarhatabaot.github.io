@@ -593,31 +593,35 @@ body {
   --flow-space: var(--space-md);
 }
 
-.blog-feature,
 .blog-card,
 .blog-pagination__link {
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface-raised) 95%, white);
 }
 
-.blog-feature {
+.blog-index-hero {
   display: grid;
-  gap: var(--space-sm);
-  padding: var(--space-lg);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 28%, transparent) 0, transparent 13rem),
-    color-mix(in srgb, var(--surface-raised-strong) 94%, white);
+  gap: var(--space-lg);
+  padding-block: var(--space-xl) var(--space-2xl);
+  border-bottom: 1px solid var(--border);
 }
 
-.blog-feature__body,
+.blog-index-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.blog-index-hero__body,
 .blog-card__body,
 .blog-post,
 .blog-post__header {
   --flow-space: var(--space-sm);
 }
 
-.blog-feature__title,
+.blog-index-hero__title,
 .blog-card__title,
 .blog-post__title {
   margin: 0;
@@ -626,9 +630,10 @@ body {
   letter-spacing: -0.03em;
 }
 
-.blog-feature__title {
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  max-width: 14ch;
+.blog-index-hero__title {
+  max-width: 22ch;
+  font-size: clamp(2.3rem, 4.5vw, 4.2rem);
+  line-height: 1;
 }
 
 .blog-card__title {
@@ -649,7 +654,7 @@ body {
   color: var(--text-muted);
 }
 
-.blog-feature__excerpt,
+.blog-index-hero__excerpt,
 .blog-card__excerpt,
 .blog-post__excerpt {
   margin: 0;
@@ -658,19 +663,24 @@ body {
   line-height: 1.72;
 }
 
-.blog-feature__title a,
+.blog-index-hero__title a,
 .blog-card__title a {
   color: inherit;
   text-decoration: none;
 }
 
-.blog-feature__title a:hover,
+.blog-index-hero__title a:hover,
 .blog-card__title a:hover {
   color: var(--accent);
 }
 
-.blog-feature__actions {
-  padding-top: var(--space-xs);
+.blog-index-hero__excerpt {
+  max-width: var(--measure-reading);
+  font-size: 1.06rem;
+}
+
+.blog-index-hero__link {
+  width: fit-content;
 }
 
 .blog-list {
@@ -892,10 +902,6 @@ body {
     grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 24rem);
   }
 
-  .blog-feature {
-    grid-template-columns: minmax(10rem, 12rem) minmax(0, 1fr);
-    align-items: start;
-  }
 }
 
 @media (min-width: 60rem) {

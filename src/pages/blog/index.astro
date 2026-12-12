@@ -14,37 +14,26 @@ const [featuredPost, ...archivePosts] = posts;
   description="Notes on software, maintenance, implementation details, and the process around the work."
   nav="blog"
 >
-  <section class="page-hero flow">
-    <p class="section-label">Blog</p>
-    <h1 class="page-hero__title">Notes, tradeoffs, and implementation details from the work around the work.</h1>
-    <p class="page-hero__copy">
-      This is the writing side of the site: technical notes, maintenance stories, and the
-      decisions that usually get edited out when a project is only shown as a finished result.
-    </p>
-  </section>
-
-  {featuredPost && (
-    <section class="portfolio-section flow">
-      <div class="section-heading">
-        <div class="flow">
-          <p class="section-label">Latest post</p>
-          <h2 class="section-heading__title">Most recent writing.</h2>
-        </div>
+  {featuredPost ? (
+    <section class="blog-index-hero">
+      <div class="blog-index-hero__meta">
+        <p class="blog-post__eyebrow">
+          Latest post / <time datetime={featuredPost.data.date.toISOString()}>{formatDate(featuredPost.data.date)}</time>
+        </p>
         <a href="/blog/rss.xml" class="text-link">RSS</a>
       </div>
-
-      <article class="blog-feature">
-        <p class="blog-post__eyebrow">{formatDate(featuredPost.data.date)}</p>
-        <div class="blog-feature__body flow">
-          <h3 class="blog-feature__title">
-            <a href={`/blog/${featuredPost.id}/`}>{featuredPost.data.title}</a>
-          </h3>
-          <p class="blog-feature__excerpt">{featuredPost.data.excerpt}</p>
-          <div class="blog-feature__actions">
-            <a href={`/blog/${featuredPost.id}/`} class="button-link button-link--primary">Read post</a>
-          </div>
-        </div>
-      </article>
+      <div class="blog-index-hero__body flow">
+        <h1 class="blog-index-hero__title">
+          <a href={`/blog/${featuredPost.id}/`}>{featuredPost.data.title}</a>
+        </h1>
+        <p class="blog-index-hero__excerpt">{featuredPost.data.excerpt}</p>
+        <a href={`/blog/${featuredPost.id}/`} class="text-link blog-index-hero__link">Read article</a>
+      </div>
+    </section>
+  ) : (
+    <section class="page-hero flow">
+      <p class="section-label">Blog</p>
+      <h1 class="page-hero__title">No posts yet.</h1>
     </section>
   )}
 
@@ -53,7 +42,7 @@ const [featuredPost, ...archivePosts] = posts;
       <div class="section-heading">
         <div class="flow">
           <p class="section-label">Archive</p>
-          <h2 class="section-heading__title">Older posts, experiments, and notes.</h2>
+          <h2 class="section-heading__title">Earlier writing.</h2>
         </div>
       </div>
 

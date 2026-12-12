@@ -1,590 +1,131 @@
 ---
-
-title: "Installing LineageOS 21 (Google-Free) on a Lenovo Tab M9 (TB310FU)"
+title: "Putting LineageOS 21 on a Lenovo Tab M9"
 date: 2026-06-15
-excerpt: "A complete walkthrough of installing AndyYan's LineageOS 21 GSI on a Lenovo Tab M9, including MediaTek quirks, Fastboot/Fastbootd confusion, debugging dead ends, and post-install surprises."
+excerpt: "What I learned while replacing Lenovo's Android build with a vanilla LineageOS GSI: choosing the image, distinguishing Fastboot from Fastbootd, and debugging a tablet that only looked dead."
 ---
 
-# Installing LineageOS 21 (Google-Free) on a Lenovo Tab M9 (TB310FU)
+> **This is a retrospective, not an installation guide.** Unlocking a bootloader erases data, flashing the wrong image can leave a device unable to boot, and the exact recovery path depends on the device. I also did not keep a reliable record of the final `vbmeta` sequence, so I have deliberately not reconstructed one here.
 
-*A complete walkthrough of installing AndyYan's LineageOS 21 GSI on a Lenovo Tab M9, including all the mistakes, dead ends, MediaTek quirks, debugging steps, and post-install surprises encountered along the way.*
+I bought a Lenovo Tab M9 as a modest general-purpose tablet: something I could use as a Home Assistant dashboard, for video and web browsing, and for the occasional Android game. My model is the Wi-Fi-only **TB310FU**, with 4 GB of RAM, 64 GB of storage, and a MediaTek Helio G80.
 
-## Introduction
+I did not particularly want the Google software stack that came with it. What I wanted was a small Android installation without bundled Google apps or Play Services. The Tab M9 does not have a large device-specific custom-ROM community, so I eventually tried an unofficial LineageOS 21 Generic System Image, or GSI, built by Andy Yan.
 
-The Lenovo Tab M9 is a surprisingly capable budget Android tablet.
+The installation succeeded. As of December 2026, the tablet is still running that system. Getting there was less about typing the final flash command and more about understanding which mode the tablet was actually in, which diagnostic output I could trust, and which apparent failures were not failures at all.
 
-My model:
+## Why a GSI was possible
 
-```text
-Lenovo Tab M9
-TB310FU
-4 GB RAM
-64 GB Storage
-Helio G80
-```
+Project Treble separates the Android system from much of the device-specific vendor implementation. A **Generic System Image** supplies the system side of that boundary and can run on devices that meet the relevant Treble requirements. It is not the same as a ROM built and tested specifically for one tablet: hardware-dependent behaviour can still vary, and a working result on one model does not establish support for another.
 
-My intended use case:
+The Tab M9 reported the properties I needed for this experiment: ARM64, Project Treble support, A/B partitions, and dynamic partitions. That made a GSI plausible, but not risk-free. Google's own [GSI documentation](https://developer.android.com/topic/generic-system-image/) warns that flashing is device-dependent, requires an unlocked bootloader, and needs a known recovery route back to the original system.
 
-* Home Assistant dashboard
-* Casual Android gaming
-* Video playback
-* Web browsing
-* Document editing
+## Choosing the image
 
-I wasn't interested in Google's ecosystem and wanted a lightweight Android installation with minimal background services.
-
-After reviewing available options, I decided to install AndyYan's LineageOS 21 GSI.
-
----
-
-## Why a GSI?
-
-The Tab M9 does not have a large custom ROM community.
-
-However, it supports:
-
-```text
-Project Treble
-Dynamic Partitions
-A/B Partitions
-```
-
-which makes it an excellent candidate for Generic System Images (GSIs).
-
-Rather than waiting for a device-specific ROM, I could run a standard Android 14 LineageOS GSI.
-
----
-
-## Choosing the Correct Build
-
-AndyYan publishes several variants.
-
-Examples:
-
-```text
-arm64_bgN
-arm64_bvN
-```
-
-Meaning:
-
-| Component | Meaning                  |
-| --------- | ------------------------ |
-| arm64     | 64-bit ARM               |
-| b         | A/B partition device     |
-| g         | Google Apps included     |
-| v         | Vanilla (no Google Apps) |
-| N         | No root                  |
-
-I originally considered:
-
-```text
-arm64_bgN
-```
-
-which includes:
-
-* Play Store
-* Play Services
-
-However, I ultimately decided I wanted a completely Google-free installation.
-
-Final choice:
+I used this build:
 
 ```text
 lineage-21.0-20250621-UNOFFICIAL-arm64_bvN
 ```
 
-This variant includes:
+The date in the filename is the image's build date, not the date I installed it. The important part for choosing the variant was `arm64_bvN`:
 
-* No Google Apps
-* No Play Services
-* No Play Store
-* No Root
+| Part | Meaning |
+|---|---|
+| `arm64` | 64-bit ARM |
+| `b` | A/B, or system-as-root |
+| `v` | Vanilla, without Google Apps |
+| `N` | No bundled superuser |
 
-Exactly what I wanted.
+Those meanings come from the [variant naming rules published with Andy Yan's builds](https://sourceforge.net/projects/andyyan-gsi/files/lineage-21-light/). I initially considered a `g` variant containing Google Apps, then realised that it contradicted the reason I was replacing the original system. The vanilla image was the better match for what I wanted.
 
----
+## Preparing the Windows machine
 
-## Setting Up the Tooling
-
-### Windows LTSC Surprise
-
-My machine runs Windows LTSC.
-
-Because of that:
-
-```text
-winget
-```
-
-was unavailable.
-
-Most Android guides assume Winget exists.
-
-It doesn't.
-
-### Installing ADB and Fastboot with Scoop
-
-Instead:
+My desktop runs Windows LTSC, where `winget` was not available. I used Scoop instead:
 
 ```powershell
 scoop install adb
-```
-
-This installs:
-
-```powershell
-adb
-fastboot
-```
-
-globally.
-
-No manual extraction of Platform Tools required.
-
-### Installing Android Command Line Tools
-
-Next:
-
-```powershell
 scoop install android-clt
-```
-
-This provides:
-
-```powershell
-sdkmanager
-```
-
-Verification:
-
-```powershell
-sdkmanager --version
-```
-
-### Installing the Google USB Driver
-
-This became useful later.
-
-Install:
-
-```powershell
 sdkmanager "extras;google;usb_driver"
 ```
 
-This downloads Google's USB driver package used by Device Manager when assigning Android Bootloader Interface drivers.
+That gave me `adb`, `fastboot`, the Android command-line tools, and a USB driver I could assign through Device Manager while diagnosing the connection. Installing the tools was straightforward; interpreting the tablet's behaviour was not.
 
-At the time I wasn't sure whether the issue was driver-related.
+I enabled OEM unlocking and USB debugging, then unlocked the bootloader as part of the process. That erased the tablet, as expected. I no longer have a sufficiently reliable note of the exact Lenovo-specific unlocking sequence to publish it as a procedure, so I am not filling in the gap from memory.
 
-As it turned out, the situation was more complicated.
+## When `fastboot devices` was not the whole story
 
----
-
-## Unlocking the Bootloader
-
-On the tablet:
-
-```text
-Settings
-→ About Tablet
-→ Tap Build Number 7 times
-```
-
-Enable:
-
-```text
-OEM Unlocking
-USB Debugging
-```
-
-Reboot into Fastboot.
-
-Verification:
-
-```powershell
-fastboot getvar unlocked
-```
-
-Result:
-
-```text
-unlocked: yes
-```
-
-Huge milestone.
-
-Without this, nothing else matters.
-
----
-
-## The First Major Confusion
-
-At one point:
+The first confusing symptom was that this command often returned nothing:
 
 ```powershell
 fastboot devices
 ```
 
-returned:
-
-```text
-<nothing>
-```
-
-Normally this means:
-
-> Fastboot isn't working.
-
-Except:
-
-```powershell
-fastboot getvar all
-```
-
-returned pages of information.
-
-Example:
-
-```text
-product: t6100a_wifi
-modelname: TB310FU
-current-slot: a
-unlocked: yes
-```
-
-Clearly Fastboot was working.
-
-This was the first clue that MediaTek devices behave differently from what most Android documentation assumes.
-
----
-
-## The MediaTek Rabbit Hole
-
-The tablet repeatedly showed:
-
-```text
-TrackID
-===> FASTBOOT MODE..
-```
-
-Windows showed:
-
-```text
-Android ADB Interface
-VID_0E8D
-PID_201C
-```
-
-Meanwhile:
-
-```powershell
-fastboot devices
-```
-
-often returned nothing.
-
-But:
+At the same time, commands such as these returned useful information:
 
 ```powershell
 fastboot getvar unlocked
-```
-
-worked.
-
-```powershell
+fastboot getvar current-slot
 fastboot getvar all
 ```
 
-worked.
+The output identified the tablet as `TB310FU`, reported product `t6100a_wifi`, showed slot `a`, and confirmed that the bootloader was unlocked. Fastboot communication was clearly happening even though the device-listing command suggested otherwise.
+
+That changed how I diagnosed the rest of the installation. Instead of treating one empty command as proof that the connection had failed, I started checking whether targeted `getvar` requests still received coherent answers.
+
+## The distinction I had missed: Fastboot and Fastbootd
+
+My largest conceptual mistake was treating **Fastboot** and **Fastbootd** as two names for the same mode.
+
+Bootloader Fastboot runs outside Android userspace. Fastbootd is a userspace implementation, normally entered through recovery, that can manage logical partitions such as the dynamic `system` partition. Android's [Fastbootd documentation](https://source.android.com/docs/core/architecture/bootloader/fastbootd) describes the distinction and provides a useful test:
 
 ```powershell
 fastboot getvar is-userspace
 ```
 
-worked.
-
-This created a lot of confusion.
-
-Traditional Android advice says:
-
-> If fastboot devices shows nothing, Fastboot is not connected.
-
-On this MediaTek tablet that wasn't always true.
-
----
-
-## Understanding Fastboot vs Fastbootd
-
-This was probably the biggest conceptual mistake during the installation.
-
-I assumed:
-
-```text
-Fastboot
-```
-
-and
-
-```text
-Fastbootd
-```
-
-were the same thing.
-
-They are not.
-
-### Fastboot
-
-The tablet displays:
-
-```text
-TrackID
-===> FASTBOOT MODE..
-```
-
-Verification:
-
-```powershell
-fastboot getvar is-userspace
-```
-
-returns:
+On this tablet, bootloader Fastboot returned:
 
 ```text
 is-userspace: no
 ```
 
-This is the real bootloader.
-
-### Fastbootd
-
-Entering:
+After running:
 
 ```powershell
 fastboot reboot fastboot
 ```
 
-switches into Fastbootd.
-
-Verification:
-
-```powershell
-fastboot getvar is-userspace
-```
-
-returns:
+the device entered Fastbootd and returned:
 
 ```text
 is-userspace: yes
 ```
 
-This is Android userspace.
+This was the point at which the earlier behaviour began to make sense. I had been reasoning about one flashing environment while sometimes interacting with the other. Checking `is-userspace` gave me an explicit state instead of relying on the wording shown on the tablet's screen.
 
-This is where dynamic partitions are flashed.
+## What I can—and cannot—reconstruct about the flash
 
-Once I understood this distinction, everything became much clearer.
+I extracted a 4096-byte `vbmeta.img` from Lenovo's firmware package and made several attempts involving it. My notes record inconsistent results, but they do not establish whether the final successful boot depended on one of those attempts. The unlocked bootloader also reported `secure: no`, which added to my uncertainty at the time.
 
----
+I do not want to turn an incomplete memory into a confident instruction. Android's GSI documentation discusses disabling Android Verified Boot with `vbmeta` where applicable, but the correct operation is device-specific. Anyone repeating this on another tablet needs a verified recovery plan and instructions appropriate to that firmware—not my partial record.
 
-## The vbmeta Adventure
-
-I extracted:
-
-```text
-vbmeta.img
-```
-
-from Lenovo's official firmware package.
-
-Verification:
-
-```powershell
-(Get-Item vbmeta.img).Length
-```
-
-returned:
-
-```text
-4096
-```
-
-which is exactly what a small vbmeta image should look like.
-
-Attempts to flash it produced confusing and inconsistent results.
-
-At some point I realised I was spending more time fighting vbmeta than actually flashing Android.
-
-Interestingly, after unlocking the bootloader:
-
-```text
-secure: no
-```
-
-appeared in the Fastboot output.
-
-The final installation succeeded without requiring further vbmeta modifications.
-
----
-
-## Flashing LineageOS
-
-After entering Fastbootd:
-
-```powershell
-fastboot reboot fastboot
-```
-
-Verification:
-
-```powershell
-fastboot getvar is-userspace
-```
-
-returned:
-
-```text
-is-userspace: yes
-```
-
-The image:
-
-```text
-lineage-21.0-20250621-UNOFFICIAL-arm64_bvN
-```
-
-was approximately:
-
-```text
-2.26 GB
-```
-
-Flash command:
+The part I did record clearly happened in Fastbootd. I verified `is-userspace: yes`, then flashed the system image:
 
 ```powershell
 fastboot flash system system.img
 ```
 
-The flash completed successfully.
+After the flash completed, I entered recovery and formatted the user data. The tablet then rebooted with the expected orange-state warning for an unlocked bootloader.
 
----
+## Waiting for the first boot
 
-## Factory Reset
+After the warning, the display appeared to do nothing. My first interpretation was that the installation had failed. Eventually the LineageOS boot animation—three moving circles—appeared. The tablet had simply needed substantially longer for its first boot than I expected.
 
-After flashing:
+That delay is easy to describe calmly afterward. During the installation, with an unofficial image on a device that had just been erased and flashed, it looked much more like a dead end. Waiting was the correct action, but I only knew that in retrospect.
 
-```text
-Recovery
-→ Factory Reset
-→ Format Data
-```
+## The tablet that only looked dead
 
-This should not be skipped.
+Several days later, changing the display brightness appeared to crash the tablet. The screen went black and normal attempts to boot seemed to produce nothing. Fastboot and recovery still worked, so I considered display failures, damaged user data, and a broken boot slot.
 
-It is one of the most common causes of boot loops after flashing GSIs.
-
----
-
-## Orange State Panic
-
-The first reboot displayed:
-
-```text
-Orange State
-Your device has been unlocked and can't be trusted.
-Your device will boot in 5 seconds.
-```
-
-Then...
-
-Nothing.
-
-Or so it seemed.
-
-My immediate assumption:
-
-```text
-The installation failed.
-```
-
-### The Three Circles of Hope
-
-Eventually:
-
-```text
-Three spinning LineageOS circles
-```
-
-appeared.
-
-The device was simply performing its first boot.
-
-The first boot took significantly longer than expected.
-
-Lesson:
-
-```text
-Do not interrupt the first boot.
-```
-
-Wait.
-
-Be patient.
-
----
-
-## Post-Install Scare: The Brightness Incident
-
-Several days later, the tablet appeared to crash.
-
-The trigger seemed to be:
-
-```text
-Changing brightness
-```
-
-The device powered off and would not appear to boot normally.
-
-I could still reach:
-
-```text
-TrackID
-===> FASTBOOT MODE..
-```
-
-and Recovery.
-
-Naturally I assumed something serious had happened.
-
-### Initial Theory
-
-I suspected:
-
-* Display HAL crash
-* Brightness bug
-* SurfaceFlinger crash
-* Corrupted user data
-
-The symptoms looked convincing.
-
-### Recovery Investigation
-
-Recovery showed several warnings:
-
-```text
-platform device type is unknown
-/cache partition not found
-failed to find/open a drm device
-failed to load bitmap
-```
-
-At first glance these looked concerning.
-
-In reality, most of them are common recovery warnings on A/B devices and GSIs.
-
-### Slot Investigation
-
-Checking Fastboot:
+Recovery printed warnings about a missing cache partition, an unknown platform device type, DRM, and bitmap loading. They looked serious when read together, but they did not identify the actual problem. The boot-slot state was more useful:
 
 ```powershell
 fastboot getvar current-slot
@@ -592,182 +133,26 @@ fastboot getvar slot-successful:a
 fastboot getvar slot-successful:b
 ```
 
-returned:
+The tablet reported slot `a` as current and successful. That meant Android had completed a successful boot before; the bootloader did not consider the active slot broken.
 
-```text
-current-slot: a
-slot-successful:a: yes
-slot-successful:b: no
-```
+The eventual explanation was much simpler: the display brightness was so low that the screen looked completely black. The tablet had probably been booting while I was investigating a failure that did not exist.
 
-This was important.
+The practical lesson was to check the rest of the system before equating a black display with a dead device. In this situation, `adb devices`, recovery access, Fastboot responses, and the slot-success state were independent clues that the tablet was still alive.
 
-It meant:
+## The resulting setup
 
-* Android had previously booted successfully.
-* Slot A was healthy.
-* The bootloader did not consider the installation broken.
+I installed Aurora Store, Home Assistant, Firefox, and VLC after the first boot. The resulting tablet runs Android 14 without bundled Google Apps, Play Services, or a bundled superuser. That meets the requirement I started with: a lightweight-feeling tablet that does not require me to sign into a Google account.
 
-### The Real Cause
+I did not take controlled measurements of memory use, battery life, or performance before and after the change, so I cannot turn that preference into a benchmark claim. What I can say is that the installation remains usable on this particular TB310FU months later.
 
-Eventually the tablet booted.
+## What stayed with me
 
-The screen brightness was simply so low that the display looked completely black.
+The flash command was the least interesting part of the work. The useful lessons were about diagnosis:
 
-The device had likely been booting the entire time.
+- Fastboot and Fastbootd are different environments; `getvar is-userspace` made that difference observable.
+- One empty diagnostic command did not outweigh several coherent responses from the device.
+- Recovery warnings needed to be interpreted alongside boot-slot state and actual behaviour, not treated as a single verdict.
+- A black screen described the display, not necessarily the state of Android.
+- Destructive work deserves better notes. In particular, I should have recorded the exact `vbmeta` sequence while it was fresh.
 
-This explained several earlier mysteries:
-
-* Recovery worked.
-* Fastboot worked.
-* Slot A was healthy.
-* No obvious boot errors existed.
-
-The tablet was alive.
-
-I just couldn't see it.
-
-### Lesson Learned
-
-When debugging a GSI:
-
-Before assuming:
-
-```text
-The tablet is dead
-```
-
-check whether:
-
-```bash
-adb devices
-```
-
-shows a connected device.
-
-A black screen does not necessarily mean Android is not running.
-
----
-
-## Post-Install Software
-
-Because I chose:
-
-```text
-arm64_bvN
-```
-
-there are no Google services.
-
-Applications installed afterwards:
-
-```text
-Aurora Store
-Home Assistant
-Firefox
-VLC
-```
-
-Benefits:
-
-* No Google account required
-* No Play Services
-* Less background activity
-* Better privacy
-* Lower memory usage
-* Cleaner Android experience
-
----
-
-## Lessons Learned
-
-### 1. MediaTek devices are weird
-
-Fastboot can work even when:
-
-```powershell
-fastboot devices
-```
-
-appears broken.
-
-### 2. Fastboot and Fastbootd are completely different
-
-Always verify:
-
-```powershell
-fastboot getvar is-userspace
-```
-
-before flashing.
-
-### 3. Orange State is normal
-
-It simply means:
-
-```text
-Bootloader unlocked
-```
-
-and is expected.
-
-### 4. First boot takes much longer than expected
-
-Especially on budget hardware.
-
-### 5. Learn to trust getvar
-
-Commands like:
-
-```powershell
-fastboot getvar unlocked
-fastboot getvar current-slot
-fastboot getvar is-userspace
-fastboot getvar all
-```
-
-provided far more useful information than:
-
-```powershell
-fastboot devices
-```
-
-during this installation.
-
-### 6. A black screen is not always a crash
-
-Sometimes the display is simply too dim to see.
-
-Verify before assuming the worst.
-
----
-
-## Final Thoughts
-
-The Lenovo Tab M9 turned out to be an excellent candidate for a lightweight Android 14 installation.
-
-Final system:
-
-```text
-Lenovo Tab M9 TB310FU
-LineageOS 21
-Android 14
-arm64_bvN
-No Google Services
-No Root
-```
-
-The installation process itself was not particularly difficult.
-
-The challenge was understanding:
-
-* MediaTek quirks
-* Fastboot vs Fastbootd
-* Dynamic partitions
-* A/B slots
-* vbmeta
-* The misleading behaviour of `fastboot devices`
-
-Once those pieces clicked into place, the actual installation was straightforward.
-
-And yes, eventually the three spinning circles appeared.
+The Tab M9 was not rescued by one clever command. It became understandable once I stopped treating every alarming symptom as the root cause and started asking what each piece of evidence actually established.
